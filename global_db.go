@@ -2,6 +2,7 @@ package leveldb_locks
 
 import (
 	"context"
+	"fmt"
 	leveldb_storage "github.com/storage-lock/go-leveldb-storage"
 	storage_lock "github.com/storage-lock/go-storage-lock"
 	storage_lock_factory "github.com/storage-lock/go-storage-lock-factory"
@@ -27,6 +28,10 @@ func NewLevelDBLockByDBWithOptions(ctx context.Context, db *leveldb.DB, options 
 }
 
 func GetLevelDBLockFactoryByDB(ctx context.Context, db *leveldb.DB) (*storage_lock_factory.StorageLockFactory[*leveldb.DB], error) {
+	// nil db 会在初始化时直接 nil 解引用 panic，这里提前拒绝
+	if db == nil {
+		return nil, fmt.Errorf("db can not nil")
+	}
 	return dbStorageLockFactoryBeanFactory.GetOrInit(ctx, db, func(ctx context.Context) (*storage_lock_factory.StorageLockFactory[*leveldb.DB], error) {
 		connectionManager := leveldb_storage.NewLevelDBConnectionManagerFromDB(db)
 		options := leveldb_storage.NewLevelDBStorageOptions().SetConnectionManager(connectionManager)
